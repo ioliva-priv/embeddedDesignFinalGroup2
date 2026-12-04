@@ -77,6 +77,18 @@ const uint32_t LB_hip 		= 15;
 const uint32_t LB_knee 		= 16;
 const uint32_t LB_ankle 	= 17;
 
+//Abstracted Spider leg indices used in main
+const uint32_t FRONT_RIGHT  = 0;
+const uint32_t MID_RIGHT    = 0;
+const uint32_t BACK_RIGHT   = 0;
+const uint32_t FRONT_LEFT   = 0;
+const uint32_t MID_LEFT     = 0;
+const uint32_t BACK_LEFT    = 0;
+//Abstracted Spider joint indices used in main
+const uint32_t HIP			= 0;
+const uint32_t KNEE			= 0;
+const uint32_t ANKLE		= 0;
+
 /*
 *	Class Motor
 */

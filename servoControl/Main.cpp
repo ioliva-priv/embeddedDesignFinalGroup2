@@ -20,27 +20,25 @@ int main(int argc, char *argv[]){
 
 	cout << "\nProgram Starting...!" << endl; 
 	// Create necessary class objects
-	MMap *m_map = new MMap();
-	LEDControl *pio = new LEDControl(m_map);
-    Motor *ankle = new Motor(m_map, RF_ankle);
-	Motor *knee = new Motor(m_map, RF_knee);
-	Motor *hip = new Motor(m_map, RF_hip);
+	MMap* m_map = new MMap();
+	LEDControl* pio = new LEDControl(m_map);
+    Motor* ankle = new Motor(m_map, RF_ankle);
+	Motor* knee = new Motor(m_map, RF_knee);
+	Motor* hip = new Motor(m_map, RF_hip);
 
-	SpiderLeg *rightFoot = new SpiderLeg(m_map, RF_ankle, RF_knee, RF_hip);
+	int numLegs = 6;
 
-	for(int i = 0; i < 10; i++) {
-		rightFoot->Reset();
-		sleep(1);
-		rightFoot->MoveJoint(1, -30);
-		sleep(1);
-		rightFoot->MoveJoint(0, +30);
-		sleep(1);
-		rightFoot->MoveJoint(2, +30);
-		sleep(1);
-		rightFoot->MoveJoint(0, 0);
-		rightFoot->MoveJoint(1, 0);
-		sleep(2);
+	SpiderLeg** legs = new SpiderLeg[numLegs];
+	//ORDER OF LEGS: {FRONT_RIGHT, MID_RIGHT, BACK_RIGHT, FRONT_LEFT, MID_LEFT, BACK_LEFT}
+	//ORDER OF JOINTS: {HIP, KNEE, ANKLE}
+	for(int i = 0; i < numLegs * 3; i++) {
+		legs[i] = new SpiderLeg(m_map, i, i+1, i+2);
+
+		legs[i] -> Reset();
 	}
+	cout << "Legs are set to default position" << endl;
+	sleep(5);
+
 
 	delete ankle; delete knee; delete hip;
 	delete pio;		
