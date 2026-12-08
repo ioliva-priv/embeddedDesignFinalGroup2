@@ -16,33 +16,92 @@
 
 using namespace std;
 
+void setFrame(SpiderLeg* legs[], int frame) {
+	switch(frame) {
+		case 0:
+			legs[FRONT_RIGHT]->MoveJoint(KNEE, 0);
+			legs[BACK_RIGHT]->MoveJoint(KNEE, 0);
+			legs[MID_LEFT]->MoveJoint(KNEE, 0);
+
+			legs[MID_RIGHT]->MoveJoint(KNEE, 10);
+			legs[FRONT_LEFT]->MoveJoint(KNEE, -10);
+			legs[BACK_LEFT]->MoveJoint(KNEE, -10);
+			
+			break;
+		case 1:
+			legs[FRONT_RIGHT]->MoveJoint(HIP, 10);
+			legs[BACK_RIGHT]->MoveJoint(HIP, 10);
+			legs[MID_LEFT]->MoveJoint(HIP, -10);
+
+			legs[MID_RIGHT]->MoveJoint(HIP, -10);
+			legs[FRONT_LEFT]->MoveJoint(HIP, 10);
+			legs[BACK_LEFT]->MoveJoint(HIP, 10);
+			break;
+		case 2:
+			legs[MID_RIGHT]->MoveJoint(KNEE, 0);
+			legs[FRONT_LEFT]->MoveJoint(KNEE, 0);
+			legs[BACK_LEFT]->MoveJoint(KNEE, 0);
+
+			legs[FRONT_RIGHT]->MoveJoint(KNEE, 10);
+			legs[BACK_RIGHT]->MoveJoint(KNEE, 10);
+			legs[MID_LEFT]->MoveJoint(KNEE, -10);
+			break;
+		case 3:
+			legs[FRONT_RIGHT]->MoveJoint(HIP, -10);
+			legs[BACK_RIGHT]->MoveJoint(HIP, -10);
+			legs[MID_LEFT]->MoveJoint(HIP, 10);
+
+			legs[MID_RIGHT]->MoveJoint(HIP, 10);
+			legs[FRONT_LEFT]->MoveJoint(HIP, -10);
+			legs[BACK_LEFT]->MoveJoint(HIP, -10);
+			break;
+		case 4:
+			for(int i = 0; i < 6; i++) {
+				legs[i]->Reset();
+			}
+			break;
+	}
+}
+
 int main(int argc, char *argv[]){
 
 	cout << "\nProgram Starting...!" << endl; 
 	// Create necessary class objects
 	MMap* m_map = new MMap();
 	LEDControl* pio = new LEDControl(m_map);
-    Motor* ankle = new Motor(m_map, RF_ankle);
-	Motor* knee = new Motor(m_map, RF_knee);
-	Motor* hip = new Motor(m_map, RF_hip);
+
+	cout << "Got here" << endl;
 
 	int numLegs = 6;
 
-	SpiderLeg** legs = new SpiderLeg[numLegs];
+
 	//ORDER OF LEGS: {FRONT_RIGHT, MID_RIGHT, BACK_RIGHT, FRONT_LEFT, MID_LEFT, BACK_LEFT}
 	//ORDER OF JOINTS: {HIP, KNEE, ANKLE}
-	for(int i = 0; i < numLegs * 3; i++) {
-		legs[i] = new SpiderLeg(m_map, i, i+1, i+2);
 
-		legs[i] -> Reset();
+	SpiderLeg* legs[numLegs] = {
+		new SpiderLeg(m_map, 0,1,2),
+		new SpiderLeg(m_map, 3,4,5),
+		new SpiderLeg(m_map, 6,7,8),
+		new SpiderLeg(m_map, 9,10,11),
+		new SpiderLeg(m_map, 12,13,14),
+		new SpiderLeg(m_map, 15,16,17)
+	};
+
+	for(int i = 0; i < 6; i++) {
+		legs[i]->Reset();
 	}
-	cout << "Legs are set to default position" << endl;
-	sleep(5);
+	sleep(1);
 
+	
+	int phase = 0;
+	while(1) {
+		cout << "Enter phase: ";
+		cin >> phase;
+		setFrame(legs, phase);
+		cout << "Setting to phase " << phase << "..." << endl;
+		sleep(1);
+	}
 
-	delete ankle; delete knee; delete hip;
-	delete pio;		
-	delete m_map;
 	cout << "Terminating..." << endl;
 
 

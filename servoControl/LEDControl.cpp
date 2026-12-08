@@ -28,6 +28,8 @@ LEDControl::LEDControl(MMap* mmio)
 {
 	m_map = mmio;
 	cout << "Initializing LEDs, Switches, & Buttons..." << endl;
+
+	cout << "LEDControl Constructor finished"
 }
 
 /**
