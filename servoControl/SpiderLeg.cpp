@@ -86,6 +86,6 @@ void SpiderLeg::SetSpeed(int JointID, int Speed)
 uint32_t SpiderLeg::GetSpeed(int JointID)
 {
 	// TO DO: Write code below ...
-	return m_szMotor[JointID] -> GetSpeed();	
+	return m_szMotor[JointID] -> GetSpeed();
 }
 

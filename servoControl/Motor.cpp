@@ -23,7 +23,7 @@ Motor::Motor(MMap* mio, int MonotrID)
 {
 	m_nMotorID = MonotrID;		// Motor ID (0-17) specifies rc servo to test
 	motor_angle = 0.0;			// Angle [-90 to 90] degrees. 0.0 is the defualt
-	motor_speed = DELAY_MAX; 	// Actual delay in cycles. Higher delay ==> slow speed
+	motor_speed = DELAY_MIN; 	// Actual delay in cycles. Higher delay ==> slow speed
 	mmio = mio;					// Memory map object for register access
 	
 	uint32_t duty_cycle = 75000;	// Neutral 0.0 degrees
