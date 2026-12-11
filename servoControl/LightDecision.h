@@ -33,4 +33,8 @@ LightDirection decideLightDirection(const std::array<double, 4>& readings,
                                     const LightChannelMap& channels,
                                     const LightThresholds& thresholds) noexcept;
 
+// Spider wiring: CH0 left, CH1 rear, CH2 front, CH3 right.
+// Any channel can detect a lamp; only the side channels determine the turn.
+LightDirection decideSpiderLightDirection(const std::array<double, 4>& readings) noexcept;
+
 #endif

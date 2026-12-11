@@ -48,3 +48,25 @@ LightDirection decideLightDirection(const std::array<double, 4>& readings,
     if (difference < -thresholds.turnDeadband) return LightDirection::Right;
     return LightDirection::Stop;  // Includes exactly at either edge.
 }
+
+LightDirection decideSpiderLightDirection(const std::array<double, 4>& readings) noexcept
+{
+    constexpr double minimumLight = 1500;
+    constexpr double turnDeadband = 400;
+    constexpr std::size_t leftChannel = 0;
+    constexpr std::size_t rightChannel = 3;
+
+    bool lampDetected = false;
+    for (double reading : readings) {
+        if (!std::isfinite(reading) || reading < 0 || reading > 4095) {
+            return LightDirection::Stop;
+        }
+        lampDetected = lampDetected || reading >= minimumLight;
+    }
+    if (!lampDetected) return LightDirection::Stop;
+
+    const double difference = readings[leftChannel] - readings[rightChannel];
+    if (difference > turnDeadband) return LightDirection::Left;
+    if (difference < -turnDeadband) return LightDirection::Right;
+    return LightDirection::Stop;
+}

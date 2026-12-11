@@ -1,10 +1,24 @@
 #include "../servoControl/LightSensors.h"
+#include "../servoControl/LightDecision.h"
+#include "../servoControl/MovingAverage.h"
 #include "../servoControl/MMap.h"
 
 #include <chrono>
 #include <cstring>
 #include <iostream>
 #include <thread>
+
+namespace {
+const char* directionName(LightDirection direction)
+{
+    switch (direction) {
+        case LightDirection::Left: return "Left";
+        case LightDirection::Right: return "Right";
+        case LightDirection::Stop: return "Stop";
+    }
+    return "Stop";
+}
+}
 
 int main(int argc, char* argv[])
 {
@@ -22,6 +36,7 @@ int main(int argc, char* argv[])
     }
 
     std::array<std::uint16_t, 4> samples{};
+    std::array<MovingAverage, 4> filters{};
     unsigned int missed = 0;
     while (true) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -34,8 +49,14 @@ int main(int argc, char* argv[])
             continue;
         }
         missed = 0;
+        std::array<double, 4> filtered{};
+        for (std::size_t channel = 0; channel < samples.size(); ++channel) {
+            filtered[channel] = filters[channel].push(samples[channel]);
+        }
+        const auto decision = decideSpiderLightDirection(filtered);
         std::cout << "CH0=" << samples[0] << "  CH1=" << samples[1]
                   << "  CH2=" << samples[2] << "  CH3=" << samples[3]
-                  << std::endl;
+                  << "  L-R=" << filtered[0] - filtered[3]
+                  << "  Decision=" << directionName(decision) << std::endl;
     }
 }
