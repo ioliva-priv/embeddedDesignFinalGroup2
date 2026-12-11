@@ -6,6 +6,7 @@
 #include <iostream>
 #include <math.h>
 #include <algorithm>
+#include <iterator>
 using namespace std;
 
 // Physical base address of FPGA Devices 
@@ -150,7 +151,7 @@ for (int i=0;i<3;i++)
 {
 TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
 }
-TempMax = max_element(TempArray); 
+TempMax = max_element(begin(TempArray),end(TempArray)); 
 }
 
 	
