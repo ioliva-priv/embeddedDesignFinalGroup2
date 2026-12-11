@@ -1,3 +1,5 @@
+// Run with cd ~
+// g++ -std=c++11 -pthread servoControl/MMap.cpp servoControl/LightSensors.cpp servoControl/MovingAverage.cpp servoControl/LightDecision.cpp tests/LightSensorRead.cpp -o light-sensor-read && sudo ./light-sensor-read --spider-adc-0x160 --calibrate
 #include "../servoControl/LightSensors.h"
 #include "../servoControl/LightDecision.h"
 #include "../servoControl/MovingAverage.h"
