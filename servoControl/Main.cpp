@@ -115,7 +115,7 @@ int main(int argc, char *argv[]){
 	int phase = 0;
 	int stepsToWalk;
 	cout << "How many steps do you want the spider to walk? ";
-	cin << stepsToWalk;
+	cin >> stepsToWalk;
 
 	cout << "Should the robot walk forwards (1) Backwards (2) Turn left (3) or Turn right (4)"
 
