@@ -7,6 +7,7 @@
 #include <math.h>
 #include <algorithm>
 #include <iterator>
+
 using namespace std;
 
 // Physical base address of FPGA Devices 
