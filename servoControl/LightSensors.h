@@ -6,8 +6,10 @@
 
 class MMap;
 
-// On success, fills samples in ADC channel order (CH0 through CH3).
-// On failure or while the ADC map is unknown, leaves samples unchanged.
+// Call once after booting the matching Spider FPGA image (ADC base 0x160).
+bool startLightSensors(MMap& io);
+
+// Returns a fresh CH0–CH3 sample set, or leaves samples unchanged.
 bool readLightSensors(MMap& io, std::array<std::uint16_t, 4>& samples);
 
 #endif
