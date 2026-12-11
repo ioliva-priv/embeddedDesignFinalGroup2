@@ -130,8 +130,6 @@ int main(int argc, char *argv[]) {
 
 	int stepsToWalk, movementOption;
 
-	int direction, turnLeft, turnRight;
-
 	cout << "How many steps do you want the spider to walk? ";
 	cin >> stepsToWalk;
 
@@ -140,31 +138,18 @@ int main(int argc, char *argv[]) {
 
 	switch (movementOption) {
 		case 1:
-			direction = 1; 
-			turnLeft = 0;
-			turnRight = 0;
+			forward(stepsToWalk);
 			break;
 		case 2:
-			direction = -1;
-			turnLeft = 0;
-			turnRight = 0;
+			backward(stepsToWalk);
 			break;
 		case 3:
-			direction = 1;
-			turnLeft = 1;
-			turnRight = 0;
+			turnLeft(stepsToWalk);
 			break;
 		case 4:
-			direction = 1;
-			turnLeft = 0;
-			turnRight = 1;
+			turnRight(stepsToWalk);
 			break;
 	}
-	
-	for(int i = 0; i < stepsToWalk; i++) {
-		forward(stepsToWalk);
-	}
-
 	cout << "Terminating..." << endl;
 	delete[] legs;
 }	
