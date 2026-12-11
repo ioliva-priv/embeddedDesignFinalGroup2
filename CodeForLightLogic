@@ -104,7 +104,7 @@ int* Calibration()
 	{
 	
 	cout << "Press y to Give" << i << "photo resistor max light " << endl;
-	cin << y; 
+	cin >> y; 
 	// Enable continuous updating
 	while(analog[i] < 2000)
 	{
@@ -142,7 +142,7 @@ int* Values = GetValues();
 float TempArray[4] = 0; 
 int spideron = 0; 
 cout << "do you wanna activate the spider (1 for yes, 0 for no)" <<endl; 
-cin << spideron; 
+cin >> spideron; 
 while(spideron == 1)
 {
 Values = GetValues();
