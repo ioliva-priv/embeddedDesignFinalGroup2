@@ -1,6 +1,7 @@
 /**
  * @file   Main.cpp
- * @brief  Tests the Spider robot rc servo movements
+ * @author Ian Oliva
+ * @brief  Controls the spider, defining a walk cycle and navigating the spider towards the light sensor with the brightest input
  */
 
 #include <stdio.h>
@@ -78,11 +79,12 @@ void setFrame(SpiderLeg* legs[], int frame, int direction = 1, int turnLeft = 0,
 			for(int i = 0; i < 6; i++) {
 				legs[i]->Reset();
 			}
+			usleep(700*1000);
 			break;
 	}
 }
 
-int main(int argc, char *argv[]){
+int main(int argc, char *argv[]) {
 
 	cout << "\nProgram Starting...!" << endl; 
 	// Create necessary class objects
@@ -106,63 +108,47 @@ int main(int argc, char *argv[]){
 		new SpiderLeg(m_map, 15,16,17)
 	};
 
-	for(int i = 0; i < 6; i++) {
-		legs[i]->Reset();
-	}
-	sleep(1);
+	setFrame(legs, 4);
 
-	
-	int phase = 0;
-	int stepsToWalk;
+	int phase;
+	int stepsToWalk, movementOption;
+
+	int direction, turnLeft, turnRight;
+
 	cout << "How many steps do you want the spider to walk? ";
 	cin >> stepsToWalk;
 
 	cout << "Should the robot walk forwards (1) Backwards (2) Turn left (3) or Turn right (4)"
+	cin >> movementOption;
 
-	for(int i = 0; i < ; i++) {
-		setFrame(legs, i % stepsToWalk * 4, 1, 0, 0);
-		//cout << "Enter phase num" << endl;
-		//cin >> phase;
-		//setFrame(legs, phase);
-		//cout << "Setting to phase " << phase << "..." << endl;
-		//sleep(1);
+	switch (movementOption) {
+		case 1:
+			direction = 1; 
+			turnLeft = 0;
+			turnRight = 0;
+			break;
+		case 2:
+			direction = -1;
+			turnLeft = 0;
+			turnRight = 0;
+			break;
+		case 3:
+			direction = 1;
+			turnLeft = 1;
+			turnRight = 0;
+			break;
+		case 4:
+			direction = 1;
+			turnLeft = 0;
+			turnRight = 1;
+			break;
+	}
+
+	for(int i = 0; i < stepsToWalk * 4; i++) {
+		setFrame(legs, i % 4, direction, turnLeft, turnRight);
 	}
 
 	cout << "Terminating..." << endl;
-
-
-
-	// int prevButtons = 00;
-	// int currentButtons = 00;
-	// while(1) { 
-	// 	prevButtons = currentButtons;
-	// 	currentButtons = ledControl->ReadButton(0) + (ledControl->ReadButton(1) << 1);
-	// 	if (currentButtons != prevButtons) {
-	// 		cout << currentButtons << endl;
-	// 		switch (currentButtons) {
-	// 			case 1:
-	// 				angle -= 15;
-	// 				break;
-	// 			case 2:
-	// 				angle += 15;
-	// 				break;	
-	// 			case 3:
-
-	// 				return 0;
-	// 		}
-
-	// 		ankle -> Move(angle); 
-	// 		ankle -> SetSpeed(50);
-			
-	// 		knee -> Move(angle); 
-	// 		knee -> SetSpeed(50); 
-			
-	// 		hip -> Move(angle); 
-	// 		hip -> SetSpeed(50); 
-	// 	}
-	// 	//sleep(1);
-	// }	
-
-	// detele dynamic objects
-
+	delete[] legs;
+	legs  = nullptr;
 }	
