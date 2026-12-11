@@ -37,4 +37,21 @@ LightDirection decideLightDirection(const std::array<double, 4>& readings,
 // Any channel can detect a lamp; only the side channels determine the turn.
 LightDirection decideSpiderLightDirection(const std::array<double, 4>& readings) noexcept;
 
+// Calibration values in ADC channel order: left, rear, front, right.
+struct SpiderLightCalibration {
+    std::array<double, 4> ambient;
+    std::array<double, 4> direct;
+};
+
+enum class SpiderLightDecision { Left, Right, Stop, Behind };
+
+// Reject invalid/weak references rather than magnifying noise.
+bool validSpiderLightCalibration(const SpiderLightCalibration& calibration) noexcept;
+bool calibrateSpiderLight(const std::array<double, 4>& readings,
+                          const SpiderLightCalibration& calibration,
+                          std::array<double, 4>& corrected) noexcept;
+
+// Expects ambient-subtracted readings scaled to each sensor's direct reference.
+SpiderLightDecision decideCalibratedSpiderLight(const std::array<double, 4>& corrected) noexcept;
+
 #endif
