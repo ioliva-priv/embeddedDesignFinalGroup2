@@ -6,6 +6,7 @@
 #include <iostream>
 #include <math.h>
 #include <algorithm>
+#include <iterator>
 using namespace std;
 
 // Physical base address of FPGA Devices 
@@ -139,18 +140,18 @@ int main()
 int TempMax; 
 int* MaxVal = Calibration();
 int* Values = GetValues(); 
-float TempArray[4] = 0; 
+float TempArray[4]; 
 int spideron = 0; 
 cout << "do you wanna activate the spider (1 for yes, 0 for no)" <<endl; 
 cin >> spideron; 
 while(spideron == 1)
 {
 Values = GetValues();
-for (i=0;i<3;i++)
+for (int i=0;i<3;i++)
 {
 TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
 }
-TempMax = max(TempArray); 
+TempMax = max_element(begin(TempArray),end(TempArray)); 
 }
 
 	
