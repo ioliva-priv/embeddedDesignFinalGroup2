@@ -5,6 +5,7 @@
 #include <sys/mman.h>
 #include <iostream>
 #include <math.h>
+#include <algorithm>
 using namespace std;
 
 // Physical base address of FPGA Devices 
@@ -91,41 +92,11 @@ void Finalize(char *pBase, int fd)
    close (fd); 	// close memory
 }
 
-void Write1Led(char *pBase, int ledNum, int state)
-{
-	int led_bit, currentLedState, ledState;
-	led_bit = pow(2, ledNum);
 
-	currentLedState = RegisterRead(pBase, LEDR_BASE);
-
-	if (state == 1) {
-		ledState = currentLedState | led_bit;
-	}
-	else {
-		ledState = (currentLedState & (~led_bit));
-	}
-		
-	RegisterWrite(pBase, LEDR_BASE,ledState);
-}
-
-int SwitchNum(char *pBase, int switchNum)
-{
-	int switchesState, switchMask, selectSwState;
-
-	switchesState = RegisterRead(pBase, SW_BASE);
-	switchMask = pow(2, switchNum);
-	selectSwState = switchesState & switchMask;
-
-	if (selectSwState == 0) 
-		return 0;
-	else
-		return 1;
-}
-
-int Calibration()
+int* Calibration()
 {
 	int fd; 
-	int analog[4]; 
+	int* analog = new int[4];
 	int y;
 
 	char *pBase = Initialize(&fd); 
@@ -138,24 +109,26 @@ int Calibration()
 	while(analog[i] < 2000)
 	{
 	usleep(10000);
-	analog[i] = RegisterRead(pBase, ADC_BASE) & 0x0FFF;
+	analog[i] = RegisterRead(pBase, ADC_BASE+i) & 0x0FFF;
 	}
-	return analog[]; 
+	cout << analog[i]; 
 	}
+return analog; 
 // Done 
 	Finalize(pBase, fd); 
 }
-int GetValues()
+int* GetValues()
 {
 	int fd; 
-	int analog[4]; 
+	int* analog = new int[4];
 
 	char *pBase = Initialize(&fd); 
 	for(int i=0;i<3;i++)
 	{
 	analog[i] = RegisterRead(pBase, ADC_BASE+i) & 0x0FFF;
+	cout<< analog[i];
 	}
-	return analog[]; 
+	return analog; 
 	}
 // Done 
 	Finalize(pBase, fd); 
@@ -163,14 +136,21 @@ int GetValues()
 
 int main() 
 {
-int MAXVal[4] = Calibration();
-int Values[4]; 
+int TempMax; 
+int* MaxVal = Calibration();
+int* Values = GetValues(); 
+float TempArray[4] = 0; 
 int spideron = 0; 
 cout << "do you wanna activate the spider (1 for yes, 0 for no)" <<endl; 
 cin << spideron; 
-while(spideron ==1)
+while(spideron == 1)
 {
-GetValues
+Values = GetValues();
+for (i=0;i<3;i++)
+{
+TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
+}
+TempMax = max(TempArray); 
 }
 
 
