@@ -137,23 +137,28 @@ delete[] analog;
 
 int main() 
 {
-float TempMax; 
+float TempMax =0;; 
 int* MaxVal = Calibration();
 int* Values = GetValues(); 
 float TempArray[4]; 
 int spideron = 0; 
 cout << "do you wanna activate the spider (1 for yes, 0 for no)" <<endl; 
 cin >> spideron; 
-while(spideron == 1)
-{
-Values = GetValues();
-for (int i=0;i<3;i++)
-{
-TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
-}
-TempMax = *max_element(begin(TempArray),end(TempArray)); 
-}
-
+	while(spideron == 1)
+	{
+	Values = GetValues();
+		for (int i=0;i<3;i++)
+		{
+		TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
+		}
+		for(int j=0;i<3;i++)
+			{
+				if (TempArray[j] > TempMax )
+				{
+					TempMax = TempArray[j];
+				}
+			}
+	}
 	
 }
 
