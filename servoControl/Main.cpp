@@ -20,6 +20,24 @@ using namespace std;
 const int LIFT_HEIGHT = 40;
 const int HIP_MOVE = 30;
 
+void step(int direction, int turnLeft, int turnRight, int steps = 1) {
+	for(int i = 0; i < steps * 4; i++) {
+		setFrame(legs, i % 4, direction, turnLeft, turnRight);
+	}
+}
+
+void forward(int steps=1) {
+	step(1, 0, 0, steps);
+}
+void backward(int steps=1) {
+	step(-1, 0, 0, steps);
+}
+void turnLeft(int steps=1) {
+	step(1, 1, 0, steps);
+}
+void turnRight(int steps=1) {
+	step(1, 0, 1, steps);
+}
 
 void setFrame(SpiderLeg* legs[], int frame, int direction = 1, int turnLeft = 0,int turnRight = 0) {
 	const int leftDir = turnRight == 1 ? -1 : 1;
@@ -110,7 +128,6 @@ int main(int argc, char *argv[]) {
 
 	setFrame(legs, 4);
 
-	int phase;
 	int stepsToWalk, movementOption;
 
 	int direction, turnLeft, turnRight;
@@ -143,12 +160,11 @@ int main(int argc, char *argv[]) {
 			turnRight = 1;
 			break;
 	}
-
-	for(int i = 0; i < stepsToWalk * 4; i++) {
-		setFrame(legs, i % 4, direction, turnLeft, turnRight);
+	
+	for(int i = 0; i < stepsToWalk; i++) {
+		forward(stepsToWalk);
 	}
 
 	cout << "Terminating..." << endl;
 	delete[] legs;
-	legs  = nullptr;
 }	
