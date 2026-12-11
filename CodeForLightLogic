@@ -116,6 +116,7 @@ int* Calibration()
 return analog; 
 // Done 
 	Finalize(pBase, fd); 
+delete[] analog; 
 }
 int* GetValues()
 {
@@ -132,6 +133,7 @@ int* GetValues()
 	}
 // Done 
 	Finalize(pBase, fd); 
+delete[] analog; 
 }
 
 int main() 
