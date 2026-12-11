@@ -151,7 +151,7 @@ cin >> spideron;
 		{
 		TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
 		}
-		for(int j=0;i<3;i++)
+		for(int j=0;j<3;j++)
 			{
 				if (TempArray[j] > TempMax )
 				{
