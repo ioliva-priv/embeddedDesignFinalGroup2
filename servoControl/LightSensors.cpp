@@ -10,21 +10,49 @@
 #include "LightSensors.h"
 #include "MMap.h"
 
+namespace {
+constexpr unsigned int adcBase = 0x160;
+constexpr unsigned int autoUpdate = adcBase + 0x04;
+constexpr unsigned int channelOffsets[] = {
+    adcBase + 0x00, adcBase + 0x04, adcBase + 0x08, adcBase + 0x0C
+};
+constexpr unsigned int sampleMask = 0x0FFF;
+constexpr unsigned int freshBit = 0x8000;
+}
+
+bool startLightSensors(MMap& io)
+{
+    if (!io.isMapped()) {
+        return false;
+    }
+
+    // Writes here enable auto-update; reads here return CH1.
+    // Only use with the matching Spider FPGA image.
+    io.RegisterWrite(autoUpdate, 1);
+    return true;
+}
+
 bool readLightSensors(MMap& io, std::array<std::uint16_t, 4>& samples)
 {
-    // TODO: Check the robot's Quartus design for the ADC byte offsets
-    // relative to the lightweight HPS-to-FPGA bridge.
-    //   CH0: ADC block base + CH0 data offset
-    //   CH1: ADC block base + CH1 data offset
-    //   CH2: ADC block base + CH2 data offset
-    //   CH3: ADC block base + CH3 data offset
-    
-    // Once confirmed: check io.isMapped(), read each data register with
-    // io.RegisterRead(offset), and extract its documented 12-bit sample.
-    // Check whether the ADC also needs a start/ready check before reading.
-    // Don't use the joystick draft's 0x80: the robot map uses it for PWM9.
+    if (!io.isMapped()) {
+        return false;
+    }
 
-    (void)io;
-    (void)samples;
-    return false;  // No live readings yet; don't treat zeros as real data.
+    std::array<std::uint16_t, 4> newSamples{};
+    bool allFresh = true;
+    for (std::size_t channel = 0; channel < newSamples.size(); ++channel) {
+        // Bit 15 means the channel was refreshed; the low 12 bits are the value.
+        const auto word = static_cast<unsigned int>(
+            io.RegisterRead(channelOffsets[channel]));
+        if ((word & freshBit) == 0) {
+            allFresh = false;
+        }
+        newSamples[channel] = static_cast<std::uint16_t>(word & sampleMask);
+    }
+
+    if (!allFresh) {
+        return false;
+    }
+    samples = newSamples;
+    return true;
 }
