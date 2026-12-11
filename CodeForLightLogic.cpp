@@ -137,7 +137,7 @@ delete[] analog;
 
 int main() 
 {
-int TempMax; 
+float TempMax; 
 int* MaxVal = Calibration();
 int* Values = GetValues(); 
 float TempArray[4]; 
@@ -151,7 +151,7 @@ for (int i=0;i<3;i++)
 {
 TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
 }
-TempMax = max_element(begin(TempArray),end(TempArray)); 
+TempMax = *max_element(begin(TempArray),end(TempArray)); 
 }
 
 	
