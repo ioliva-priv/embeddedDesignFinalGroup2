@@ -122,54 +122,64 @@ int SwitchNum(char *pBase, int switchNum)
 		return 1;
 }
 
-string Calibration()
+int Calibration()
 {
 	int fd; 
-	string analog[4]; 
+	int analog[4]; 
+	int y;
+
 	char *pBase = Initialize(&fd); 
 	for(int i=0;i<3;i++)
 	{
-	cout << "Give" << i << "photo resistor min light " << endl;
-	// Enable continuous updating
-	for(i=0;i<9;i++)
-	{
-	usleep(10000);
-	analog[i] = RegisterRead(pBase, ADC_BASE) & 0x0FFF;
-	}
-	cout << "Give" << i << "photo resistor max light " << endl;
+	
+	cout << "Press y to Give" << i << "photo resistor max light " << endl;
+	cin << y; 
 	// Enable continuous updating
 	while(analog[i] < 2000)
 	{
 	usleep(10000);
 	analog[i] = RegisterRead(pBase, ADC_BASE) & 0x0FFF;
 	}
+	return analog[]; 
 	}
+// Done 
+	Finalize(pBase, fd); 
+}
+int GetValues()
+{
+	int fd; 
+	int analog[4]; 
 
+	char *pBase = Initialize(&fd); 
+	for(int i=0;i<3;i++)
+	{
+	analog[i] = RegisterRead(pBase, ADC_BASE+i) & 0x0FFF;
+	}
+	return analog[]; 
+	}
+// Done 
+	Finalize(pBase, fd); 
 }
 
 int main() 
-{ 
-	// Initialize 
-	int fd; 
-	char *pBase = Initialize(&fd); 
-
-	// Enable continuous updating
-	RegisterWrite(pBase, ADC_BASE+4, 1);
-	usleep(10000); //allow 10ms for first conversion
-	int conversion = (int) (4096/180);
- 
-	 
-	while(1) {
-		int analog0 = RegisterRead(pBase, ADC_BASE) & 0x0FFF;
-		cout << "ADC Channel 0 = " << analog0 << endl;
-		int angle = (int) (analog0 / conversion);
-		cout << "Angle = " << angle << " deg." << endl;
-		RegisterWrite(pBase, angle_out, angle);
-		sleep(1);
-	}
+{
+int MAXVal[4] = Calibration();
+int Values[4]; 
+int spideron = 0; 
+cout << "do you wanna activate the spider (1 for yes, 0 for no)" <<endl; 
+cin << spideron; 
+while(spideron ==1)
+{
+GetValues
+}
 
 
-	// Done 
-	Finalize(pBase, fd); 
+
+	
+
+
+
+
+	
 }
 
