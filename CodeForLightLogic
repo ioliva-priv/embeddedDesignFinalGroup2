@@ -130,8 +130,6 @@ int* GetValues()
 	cout<< analog[i];
 	}
 	return analog; 
-	}
-// Done 
 	Finalize(pBase, fd); 
 delete[] analog; 
 }
@@ -154,13 +152,6 @@ TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
 }
 TempMax = max(TempArray); 
 }
-
-
-
-	
-
-
-
 
 	
 }
