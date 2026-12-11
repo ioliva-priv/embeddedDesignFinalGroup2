@@ -139,7 +139,7 @@ int main()
 int TempMax; 
 int* MaxVal = Calibration();
 int* Values = GetValues(); 
-float TempArray[4] = 0; 
+float TempArray[4]; 
 int spideron = 0; 
 cout << "do you wanna activate the spider (1 for yes, 0 for no)" <<endl; 
 cin >> spideron; 
