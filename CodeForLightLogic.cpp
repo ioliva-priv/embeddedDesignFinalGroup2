@@ -146,11 +146,11 @@ cin >> spideron;
 while(spideron == 1)
 {
 Values = GetValues();
-for (i=0;i<3;i++)
+for (int i=0;i<3;i++)
 {
 TempArray[i] = static_cast<float>(Values[i])/MaxVal[i];
 }
-TempMax = max(TempArray); 
+TempMax = max_element(TempArray); 
 }
 
 	
