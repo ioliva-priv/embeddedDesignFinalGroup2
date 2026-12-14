@@ -14,6 +14,7 @@
 #include "Motor.h"
 #include "LEDControl.h"
 #include "SpiderLeg.h"
+#include "LightDecision.h"
 
 using namespace std;
 
