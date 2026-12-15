@@ -5,15 +5,13 @@
  */
 
 #include <unistd.h>
-#include <cstring>
 #include <iostream>
 #include <limits>
 #include "MMap.h"
 #include "Motor.h"
 #include "SpiderLeg.h"
-#include "LightDecision.h"
-#include "LightCalibrationInput.h"
-#include "MovingAverage.h"
+#include "Gait.h"
+#include "LightAlignment.h"
 
 using namespace std;
 
@@ -106,149 +104,57 @@ void setFrame(SpiderLeg* legs[], int frame, int direction, int turnLeft, int tur
 	}
 }
 
-namespace {
-// Own the six legs and keep their motor objects alive while the gait runs.
-// Dry run never constructs this object, so it cannot initialize the servos.
-class RobotLegs {
-public:
-    SpiderLeg* legs[6];
+//ORDER OF LEGS: {FRONT_RIGHT, MID_RIGHT, BACK_RIGHT, FRONT_LEFT, MID_LEFT, BACK_LEFT}
+//ORDER OF JOINTS: {HIP, KNEE, ANKLE}
 
-    explicit RobotLegs(MMap& io) : legs{
-        new SpiderLeg(&io, 0, 1, 2), new SpiderLeg(&io, 3, 4, 5),
-        new SpiderLeg(&io, 6, 7, 8), new SpiderLeg(&io, 9, 10, 11),
-        new SpiderLeg(&io, 12, 13, 14), new SpiderLeg(&io, 15, 16, 17)}
-    {
-        setFrame(legs, 4);
-    }
-
-    ~RobotLegs() {
-        for (SpiderLeg* leg : legs) delete leg;
-    }
-
-    // Frame 3 leaves this tripod lifted. Put it down before sampling again.
-    void plantFeet() {
-        legs[FRONT_RIGHT]->MoveJoint(KNEE, 0);
-        legs[BACK_RIGHT]->MoveJoint(KNEE, 0);
-        legs[MID_LEFT]->MoveJoint(KNEE, 0);
-        usleep(600 * 1000);
-    }
-};
-
-bool sampleDirection(MMap& io, const SpiderLightCalibration& calibration,
-                     SpiderLightDecision& decision)
-{
-    // Start a fresh three-sample window after each turn, with no old heading data.
-    std::array<MovingAverage, 4> filters{};
-    std::array<double, 4> filtered{}, corrected{};
-    std::array<std::uint16_t, 4> samples{};
-    // Only combine samples when all four channels report new ADC values.
-    // If the board stops supplying samples, return false rather than turn blind.
-    int fresh = 0;
-    for (int attempt = 0; attempt < 20 && fresh < 3; ++attempt) {
-        usleep(100 * 1000);
-        if (!readLightSensors(io, samples)) continue;
-        for (std::size_t ch = 0; ch < samples.size(); ++ch) {
-            filtered[ch] = filters[ch].push(samples[ch]);
-        }
-        ++fresh;
-    }
-    if (fresh < 3 || !calibrateSpiderLight(filtered, calibration, corrected)) return false;
-    decision = decideCalibratedSpiderLight(corrected);
-    return true;
+RobotLegs::RobotLegs(MMap* m_map) : legs{
+		new SpiderLeg(m_map, 0,1,2),
+		new SpiderLeg(m_map, 3,4,5),
+		new SpiderLeg(m_map, 6,7,8),
+		new SpiderLeg(m_map, 9,10,11),
+		new SpiderLeg(m_map, 12,13,14),
+		new SpiderLeg(m_map, 15,16,17)
+} {
+	setFrame(legs, 4);
 }
 
-int alignToLight(MMap& io, bool dryRun)
-{
-    // Capture room light and one direct reference per sensor on this run.
-    // This keeps a brighter room or a more sensitive sensor from skewing the turn.
-    SpiderLightCalibration calibration{};
-    if (!startLightSensors(io) ||
-        !light_calibration_input::collectCalibration(io, calibration)) {
-        std::cerr << "Could not start or calibrate light sensors. No turn commanded.\n";
-        return 1;
-    }
-
-    const auto readDecision = [&](SpiderLightDecision& direction) {
-        if (sampleDirection(io, calibration, direction)) return true;
-        std::cerr << "Missing fresh light readings. No next turn commanded.\n";
-        return false;
-    };
-
-    SpiderLightDecision direction = SpiderLightDecision::Stop;
-    std::cout << "Place the lamp at the test position, then press Enter." << std::endl;
-    std::string line;
-    if (!std::getline(std::cin, line)) return 1;
-    if (!readDecision(direction)) return 1;
-
-    const auto printDecision = [](SpiderLightDecision value) {
-        switch (value) {
-            case SpiderLightDecision::Behind:
-                std::cout << "Behind -> Right (one turn cycle)\n"; break;
-            case SpiderLightDecision::Left:
-                std::cout << "Left -> Left (one turn cycle)\n"; break;
-            case SpiderLightDecision::Right:
-                std::cout << "Right -> Right (one turn cycle)\n"; break;
-            case SpiderLightDecision::Stop:
-                std::cout << "Stop: centered or no light detected.\n"; break;
-        }
-    };
-
-    if (dryRun || direction == SpiderLightDecision::Stop) {
-        printDecision(direction);
-        return 0;
-    }
-
-    RobotLegs robot(io);
-    constexpr int maxTurns = 6;
-    for (int turns = 0; turns < maxTurns; ++turns) {
-        // Recheck after initialization and after each completed turn.
-        if (!readDecision(direction)) return 1;
-        printDecision(direction);
-        switch (direction) {
-            case SpiderLightDecision::Stop: return 0;
-            case SpiderLightDecision::Left: turnLeft(robot.legs, 1); break;
-            case SpiderLightDecision::Right:
-            // Directly behind has no natural left/right choice. Start right,
-            // then let the next fresh reading decide the next turn.
-            case SpiderLightDecision::Behind: turnRight(robot.legs, 1); break;
-        }
-        robot.plantFeet();
-    }
-    std::cout << "Turn limit reached; stopped.\n";
-    return 0;
-}
+RobotLegs::~RobotLegs() {
+	for (SpiderLeg* leg : legs) delete leg;
 }
 
-int main(int argc, char* argv[])
-{
-    // No arguments keeps the manual program. The explicit image flag is
-    // required before the light mode writes to the ADC control register.
-    const bool align = (argc == 3 || argc == 4)
-        && std::strcmp(argv[1], "--align-light") == 0
-        && std::strcmp(argv[2], "--spider-adc-0x160") == 0
-        && (argc == 3 || std::strcmp(argv[3], "--dry-run") == 0);
-    if (argc != 1 && !align) {
-        std::cerr << "Usage: " << argv[0]
-                  << " [--align-light --spider-adc-0x160 [--dry-run]]\n";
-        return 2;
-    }
+int main(int argc, char *argv[]) {
+	if (argc != 1) return runLightAlignment(argc, argv);
 
-    MMap io;
-    if (!io.isMapped()) return 1;
-    if (align) return alignToLight(io, argc == 4);
+	cout << "\nProgram Starting...!" << endl;
+	MMap m_map;
+	if (!m_map.isMapped()) return 1;
 
-    int stepsToWalk = 0, movementOption = 0;
-    std::cout << "How many steps do you want the spider to walk? ";
-    if (!(std::cin >> stepsToWalk) || stepsToWalk < 1 ||
-        stepsToWalk > std::numeric_limits<int>::max() / 4) return 2;
-    std::cout << "Forward (1), backward (2), left (3), or right (4)? ";
-    if (!(std::cin >> movementOption) || movementOption < 1 || movementOption > 4) return 2;
-    RobotLegs robot(io);
-    switch (movementOption) {
-        case 1: forward(robot.legs, stepsToWalk); break;
-        case 2: backward(robot.legs, stepsToWalk); break;
-        case 3: turnLeft(robot.legs, stepsToWalk); break;
-        case 4: turnRight(robot.legs, stepsToWalk); break;
-    }
-    return 0;
+	int stepsToWalk, movementOption;
+
+	cout << "How many steps do you want the spider to walk? ";
+	if (!(cin >> stepsToWalk) || stepsToWalk < 1 ||
+	    stepsToWalk > numeric_limits<int>::max() / 4) return 2;
+
+	cout << "Should the robot walk forwards (1) Backwards (2) Turn left (3) or Turn right (4) ";
+	if (!(cin >> movementOption) || movementOption < 1 || movementOption > 4) return 2;
+
+	RobotLegs robot(&m_map);
+	SpiderLeg** legs = robot.legs;
+
+	switch (movementOption) {
+		case 1:
+			forward(legs, stepsToWalk);
+			break;
+		case 2:
+			backward(legs, stepsToWalk);
+			break;
+		case 3:
+			turnLeft(legs, stepsToWalk);
+			break;
+		case 4:
+			turnRight(legs, stepsToWalk);
+			break;
+	}
+	cout << "Terminating..." << endl;
+	return 0;
 }

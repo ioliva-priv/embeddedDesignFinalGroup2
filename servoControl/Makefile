@@ -15,14 +15,14 @@ server: server.o
 client: client.o
 	$(CC) $(LDFLAGS) $^ -o $@
 
-$(TARGET): Main.o MMap.o LEDControl.o Motor.o SpiderLeg.o LightSensors.o LightDecision.o MovingAverage.o
+$(TARGET): Main.o LightAlignment.o MMap.o LEDControl.o Motor.o SpiderLeg.o LightSensors.o LightDecision.o MovingAverage.o
 	$(CC) $(LDFLAGS)  $^ -o $@ 
 
 %.o : %.cpp
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Build from sources rather than reusing the repo's prebuilt object files.
-ALIGN_SOURCES = Main.cpp MMap.cpp Motor.cpp SpiderLeg.cpp LightSensors.cpp LightDecision.cpp MovingAverage.cpp
+ALIGN_SOURCES = Main.cpp LightAlignment.cpp MMap.cpp Motor.cpp SpiderLeg.cpp LightSensors.cpp LightDecision.cpp MovingAverage.cpp
 
 .PHONY: align
 align:

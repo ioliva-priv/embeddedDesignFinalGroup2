@@ -70,6 +70,23 @@ int main() {
                     decide({{800, 800, std::numeric_limits<double>::quiet_NaN(), 800}}),
                     Direction::Stop);
 
+    // Exercise the calibrated path used by the robot with unequal sensor gains.
+    using Decision = SpiderLightDecision;
+    const SpiderLightCalibration calibration = {{100, 200, 300, 400}, {600, 1200, 1800, 2400}};
+    const auto checkSpider = [&](const char* name, std::array<double, 4> raw, Decision expected) {
+        std::array<double, 4> corrected{};
+        if (!calibrateSpiderLight(raw, calibration, corrected) ||
+            decideCalibratedSpiderLight(corrected) != expected) {
+            std::cerr << "Failed calibrated case: " << name << std::endl;
+            std::exit(EXIT_FAILURE);
+        }
+    };
+    checkSpider("ambient", {100, 200, 300, 400}, Decision::Stop);
+    checkSpider("rear", {100, 1200, 300, 400}, Decision::Behind);
+    checkSpider("left rear", {600, 1200, 300, 400}, Decision::Left);
+    checkSpider("right", {100, 200, 300, 2400}, Decision::Right);
+    checkSpider("front with slight side light", {200, 200, 1800, 400}, Decision::Stop);
+
     MovingAverage filters[4];
     const auto filter = [&](const std::array<std::uint16_t, 4>& frame) {
         std::array<double, 4> result = {};

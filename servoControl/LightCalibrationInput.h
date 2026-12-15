@@ -51,8 +51,9 @@ inline bool collectCalibration(MMap& io, SpiderLightCalibration& calibration)
         if (!captureReference(io, prompt.c_str(), reference)) return false;
         // Use only the sensor we aimed at as that channel's full-light reference.
         calibration.direct[ch] = reference[ch];
-        if (calibration.direct[ch] - calibration.ambient[ch] < 100) {
-            std::cerr << positions[ch] << " did not rise at least 100 counts above ambient. "
+        if (calibration.direct[ch] - calibration.ambient[ch] < minimumReferenceSpan) {
+            std::cerr << positions[ch] << " did not rise at least " << minimumReferenceSpan
+                      << " counts above ambient. "
                          "Check the lamp position and rerun calibration.\n";
             return false;
         }

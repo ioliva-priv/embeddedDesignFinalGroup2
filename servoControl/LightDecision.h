@@ -38,6 +38,9 @@ LightDirection decideLightDirection(const std::array<double, 4>& readings,
 // Any channel can detect a lamp; only the side channels determine the turn.
 LightDirection decideSpiderLightDirection(const std::array<double, 4>& readings) noexcept;
 
+// Minimum rise in ADC counts required for each direct-lamp reference.
+constexpr double minimumReferenceSpan = 100;
+
 // Calibration values in ADC channel order: left, rear, front, right.
 struct SpiderLightCalibration {
     std::array<double, 4> ambient;
