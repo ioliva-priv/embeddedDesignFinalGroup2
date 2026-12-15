@@ -2,7 +2,7 @@
  * @file   LightSensors.cpp
  * @Author Yuri Platonoff
  * @date   Modified on: 12/10/2026
- * @brief  
+ * @brief  Read four photoresistor channels from the Spider ADC.
  *
  * 
  */
@@ -16,6 +16,7 @@ constexpr unsigned int autoUpdate = adcBase + 0x04;
 constexpr unsigned int channelOffsets[] = {
     adcBase + 0x00, adcBase + 0x04, adcBase + 0x08, adcBase + 0x0C
 };
+// Bits 0-11 carry the measurement; bit 15 marks a fresh conversion.
 constexpr unsigned int sampleMask = 0x0FFF;
 constexpr unsigned int freshBit = 0x8000;
 }
@@ -53,6 +54,7 @@ bool readLightSensors(MMap& io, std::array<std::uint16_t, 4>& samples)
     if (!allFresh) {
         return false;
     }
+    // Only replace the caller's array when every channel was fresh.
     samples = newSamples;
     return true;
 }

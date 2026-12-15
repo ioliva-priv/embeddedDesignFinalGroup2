@@ -2,11 +2,10 @@
  * @file   LightDecision.cpp
  * @Author Yuri Platonoff
  * @date   Modified on: 12/10/2026
- * @brief  Decision matrix
+ * @brief  Legacy left/right rules and calibrated four-direction decisions.
  *
- * Compares the filtered readings from the left and right 
- * sensors and returns LEFT, RIGHT, or STOP without moving 
- * the robot.
+ * These functions only interpret readings. The caller decides whether
+ * to print a result or send it to the gait.
  */
 
 #include "LightDecision.h"
@@ -38,6 +37,8 @@ LightDirection decideLightDirection(const std::array<double, 4>& readings,
         seen[index] = true;
     }
 
+    // Legacy layout: two readings per side. The four-position Spider uses
+    // decideCalibratedSpiderLight instead.
     const double left = (readings[channels.left[0]] + readings[channels.left[1]]) / 2.0;
     const double right = (readings[channels.right[0]] + readings[channels.right[1]]) / 2.0;
     if (left < thresholds.minimumLight && right < thresholds.minimumLight) {
@@ -94,6 +95,8 @@ bool calibrateSpiderLight(const std::array<double, 4>& readings,
         if (!std::isfinite(readings[ch]) || readings[ch] < 0 || readings[ch] > 4095) {
             return false;
         }
+        // Subtract room light, then divide by this sensor's own lamp response.
+        // Zero means room light; 1.0 means its direct reference, not an ADC limit.
         const double low = calibration.ambient[ch];
         result[ch] = std::max(0.0, readings[ch] - low) / (calibration.direct[ch] - low);
     }
@@ -115,11 +118,15 @@ SpiderLightDecision decideCalibratedSpiderLight(const std::array<double, 4>& cor
     }
     if (peak < minimumLight) return Decision::Stop;
 
+    // Channel order is left, back, front, right. Lateral is positive left;
+    // forward is positive front. Let a stronger side signal steer at diagonals.
     const double lateral = corrected[0] - corrected[3];
     const double forward = corrected[2] - corrected[1];
     const double deadband = std::max(minimumSideDifference, centerSlope * std::abs(forward));
     if (lateral > deadband) return Decision::Left;
     if (lateral < -deadband) return Decision::Right;
+    // With neither side winning, a stronger rear signal is a distinct result.
+    // Stop otherwise means either centered or (above) too dark to steer.
     if (forward < -minimumSideDifference) return Decision::Behind;
     return Decision::Stop;
 }

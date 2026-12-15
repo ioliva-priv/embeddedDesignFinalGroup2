@@ -10,6 +10,8 @@
 
 #include "MovingAverage.h"
 
+// A separate MovingAverage instance per channel keeps sensor histories apart.
+
 // Adapted from the running sum in EECE2140 SensorData::movingAverage().
 double MovingAverage::push(std::uint16_t reading) noexcept {
     if (count == windowSize) {

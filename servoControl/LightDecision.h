@@ -16,7 +16,8 @@
 
 enum class LightDirection { Left, Right, Stop };
 
-// Indices into the four ADC readings, in physical left/right pairs.
+// Legacy two-per-side setup. Each entry is an ADC index, not a reading.
+// The calibrated Spider layout below does not use this map.
 struct LightChannelMap {
     std::array<std::size_t, 2> left;
     std::array<std::size_t, 2> right;
@@ -43,6 +44,7 @@ struct SpiderLightCalibration {
     std::array<double, 4> direct;
 };
 
+// Behind describes the lamp position; it does not commit to a turn direction.
 enum class SpiderLightDecision { Left, Right, Stop, Behind };
 
 // Reject invalid/weak references rather than magnifying noise.
