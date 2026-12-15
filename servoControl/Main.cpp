@@ -42,8 +42,8 @@ void turnRight(SpiderLeg* legs[], int steps=1) {
 }
 
 void setFrame(SpiderLeg* legs[], int frame, int direction, int turnLeft, int turnRight) {
-	const int leftDir = turnRight == 1 ? -1 : 1;
-	const int rightDir = turnLeft == 1 ? -1 : 1;
+	const int rightDir = turnRight == 1 ? -1 : 1;
+	const int leftDir = turnLeft == 1 ? -1 : 1;
 	switch(frame) {
 		case 0:
 			legs[FRONT_RIGHT]->MoveJoint(KNEE, 0);
@@ -115,7 +115,7 @@ RobotLegs::RobotLegs(MMap* m_map) : legs{
 		new SpiderLeg(m_map, 12,13,14),
 		new SpiderLeg(m_map, 15,16,17)
 } {
-	setFrame(legs, 4);
+	
 }
 
 RobotLegs::~RobotLegs() {
@@ -123,10 +123,16 @@ RobotLegs::~RobotLegs() {
 }
 
 int main(int argc, char *argv[]) {
-	if (argc != 1) return runLightAlignment(argc, argv);
-
 	cout << "\nProgram Starting...!" << endl;
 	MMap m_map;
+
+	RobotLegs robot(&m_map);
+	SpiderLeg** legs = robot.legs;
+	setFrame(legs, 4);
+
+
+	if (argc != 1) return runLightAlignment(argc, argv);
+
 	if (!m_map.isMapped()) return 1;
 
 	int stepsToWalk, movementOption;
@@ -138,8 +144,7 @@ int main(int argc, char *argv[]) {
 	cout << "Should the robot walk forwards (1) Backwards (2) Turn left (3) or Turn right (4) ";
 	if (!(cin >> movementOption) || movementOption < 1 || movementOption > 4) return 2;
 
-	RobotLegs robot(&m_map);
-	SpiderLeg** legs = robot.legs;
+	
 
 	switch (movementOption) {
 		case 1:
@@ -155,6 +160,7 @@ int main(int argc, char *argv[]) {
 			turnRight(legs, stepsToWalk);
 			break;
 	}
+	setFrame(legs, 4);
 	cout << "Terminating..." << endl;
 	return 0;
 }

@@ -51,8 +51,8 @@ int alignToLight(MMap& io, bool dryRun)
     SpiderLightDecision direction = SpiderLightDecision::Stop;
     std::cout << "Place the lamp at the test position, then press Enter." << std::endl;
     std::string line;
-    if (!std::getline(std::cin, line)) return 1;
-    if (!readDecision(direction)) return 1;
+    //if (!std::getline(std::cin, line)) return 1;
+    //if (!readDecision(direction)) return 1;
 
     const auto printDecision = [](SpiderLightDecision value) {
         switch (value) {
@@ -67,19 +67,18 @@ int alignToLight(MMap& io, bool dryRun)
         }
     };
 
-    if (dryRun || direction == SpiderLightDecision::Stop) {
-        printDecision(direction);
-        return 0;
-    }
+    //if (dryRun && direction == SpiderLightDecision::Stop) {
+    //    printDecision(direction);
+    //    return 0;
+    //}
 
     RobotLegs robot(&io);
-    constexpr int maxTurns = 6;
-    for (int turns = 0; turns < maxTurns; ++turns) {
+    while (true) {
         // Recheck after initialization and after each completed turn.
-        if (!readDecision(direction)) return 1;
-        printDecision(direction);
+        //if (!readDecision(direction));
+        //printDecision(direction);
         switch (direction) {
-            case SpiderLightDecision::Stop: return 0;
+            case SpiderLightDecision::Stop: break;
             case SpiderLightDecision::Left: turnLeft(robot.legs, 1); break;
             case SpiderLightDecision::Right:
             // Directly behind has no natural left/right choice. Start right,
