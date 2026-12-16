@@ -28,7 +28,7 @@ The Terasic Spider is a hexapod, with each leg being comprised of three servos, 
 
 The traditional hexapod walk cycle consists of four “frames,” each of which involves a key collection of movements which, when conducted in sequence, walks the spider forwards one step at a time. Similarly to how a typical quadruped walk cycle involves lifting two opposite legs at a time, the hexapod walk cycle involves lifting and moving three “opposing” legs. This is called a tripod gait. The hexapod is thus split into two tripods: the first tripod includes the front right, back right, and middle left legs (this will be referred to as “tripod 1”), and the second tripod includes the front left, back left, and middle right legs (this will be referred to as “tripod 2”). This configuration is visualized below in Figure 1\.
 
-![][image2]
+![](image2)
 
 Figure 1\. The spider’s two tripods (with an arrow signifying the forward direction). Tripod 1 is red, and tripod 2 is blue.
 
@@ -40,7 +40,7 @@ To modify this system to move in non-forward directions, specific motor movement
 
 The goal of this project was to get the spider to walk towards a shining light, which requires a prerequisite of sensing light in multiple directions. In order to achieve this, the spider was outfitted with four photoresistors, one pointing in each direction. When completely covered, the photoresistor’s resistance neared infinity. With a phone flashlight shining directly on the photoresistor, its resistance dropped to approximately 100Ω. Each photoresistor was then connected on one end to the DE10-SoC’s ADC’s 3.3V DC voltage source, and on the other end in series with two 22kΩ resistors in parallel acting as an 11kΩ pulldown resistor to ground, forming a voltage divider. 
 
-![][image3]
+![](image3)
 
 Figure 2\. A diagram of one photoresistor module connected to the spider.
 
