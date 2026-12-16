@@ -16,7 +16,8 @@
 
 enum class LightDirection { Left, Right, Stop };
 
-// Indices into the four ADC readings, in physical left/right pairs.
+// Legacy two-per-side setup. Each entry is an ADC index, not a reading.
+// The calibrated Spider layout below does not use this map.
 struct LightChannelMap {
     std::array<std::size_t, 2> left;
     std::array<std::size_t, 2> right;
@@ -37,12 +38,16 @@ LightDirection decideLightDirection(const std::array<double, 4>& readings,
 // Any channel can detect a lamp; only the side channels determine the turn.
 LightDirection decideSpiderLightDirection(const std::array<double, 4>& readings) noexcept;
 
+// Minimum rise in ADC counts required for each direct-lamp reference.
+constexpr double minimumReferenceSpan = 100;
+
 // Calibration values in ADC channel order: left, rear, front, right.
 struct SpiderLightCalibration {
     std::array<double, 4> ambient;
     std::array<double, 4> direct;
 };
 
+// Behind describes the lamp position; it does not commit to a turn direction.
 enum class SpiderLightDecision { Left, Right, Stop, Behind };
 
 // Reject invalid/weak references rather than magnifying noise.
@@ -52,6 +57,8 @@ bool calibrateSpiderLight(const std::array<double, 4>& readings,
                           std::array<double, 4>& corrected) noexcept;
 
 // Expects ambient-subtracted readings scaled to each sensor's direct reference.
-SpiderLightDecision decideCalibratedSpiderLight(const std::array<double, 4>& corrected) noexcept;
+SpiderLightDecision decideCalibratedSpiderLight(
+    const std::array<double, 4>& corrected,
+    SpiderLightDecision previous = SpiderLightDecision::Stop) noexcept;
 
 #endif

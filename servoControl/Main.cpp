@@ -4,45 +4,46 @@
  * @brief  Controls the spider, defining a walk cycle and navigating the spider towards the light sensor with the brightest input
  */
 
-#include <stdio.h>
-#include <stdint.h>
 #include <unistd.h>
-#include <string.h>
-#include <time.h>
 #include <iostream>
+#include <limits>
 #include "MMap.h"
 #include "Motor.h"
-#include "LEDControl.h"
 #include "SpiderLeg.h"
-#include "LightDecision.h"
+#include "Gait.h"
+#include "LightAlignment.h"
 
 using namespace std;
 
 const int LIFT_HEIGHT = 40;
 const int HIP_MOVE = 30;
 
-void step(int direction, int turnLeft, int turnRight, int steps = 1) {
+// A turn uses the same four gait frames as a walk. The wrappers select
+// which side reverses its hip swing; they do not decide where the light is.
+void setFrame(SpiderLeg* legs[], int frame, int direction = 1, int turnLeft = 0, int turnRight = 0);
+
+void step(SpiderLeg* legs[], int direction, int turnLeft, int turnRight, int steps = 1) {
 	for(int i = 0; i < steps * 4; i++) {
 		setFrame(legs, i % 4, direction, turnLeft, turnRight);
 	}
 }
 
-void forward(int steps=1) {
-	step(1, 0, 0, steps);
+void forward(SpiderLeg* legs[], int steps=1) {
+	step(legs, 1, 0, 0, steps);
 }
-void backward(int steps=1) {
-	step(-1, 0, 0, steps);
+void backward(SpiderLeg* legs[], int steps=1) {
+	step(legs, -1, 0, 0, steps);
 }
-void turnLeft(int steps=1) {
-	step(1, 1, 0, steps);
+void turnLeft(SpiderLeg* legs[], int steps=1) {
+	step(legs, 1, 1, 0, steps);
 }
-void turnRight(int steps=1) {
-	step(1, 0, 1, steps);
+void turnRight(SpiderLeg* legs[], int steps=1) {
+	step(legs, 1, 0, 1, steps);
 }
 
-void setFrame(SpiderLeg* legs[], int frame, int direction = 1, int turnLeft = 0,int turnRight = 0) {
-	const int leftDir = turnRight == 1 ? -1 : 1;
-	const int rightDir = turnLeft == 1 ? -1 : 1;
+void setFrame(SpiderLeg* legs[], int frame, int direction, int turnLeft, int turnRight) {
+	const int rightDir = turnRight == 1 ? -1 : 1;
+	const int leftDir = turnLeft == 1 ? -1 : 1;
 	switch(frame) {
 		case 0:
 			legs[FRONT_RIGHT]->MoveJoint(KNEE, 0);
@@ -103,54 +104,65 @@ void setFrame(SpiderLeg* legs[], int frame, int direction = 1, int turnLeft = 0,
 	}
 }
 
-int main(int argc, char *argv[]) {
+//ORDER OF LEGS: {FRONT_RIGHT, MID_RIGHT, BACK_RIGHT, FRONT_LEFT, MID_LEFT, BACK_LEFT}
+//ORDER OF JOINTS: {HIP, KNEE, ANKLE}
 
-	cout << "\nProgram Starting...!" << endl; 
-	// Create necessary class objects
-	MMap* m_map = new MMap();
-	LEDControl* pio = new LEDControl(m_map);
-
-	cout << "Got here" << endl;
-
-	int numLegs = 6;
-
-
-	//ORDER OF LEGS: {FRONT_RIGHT, MID_RIGHT, BACK_RIGHT, FRONT_LEFT, MID_LEFT, BACK_LEFT}
-	//ORDER OF JOINTS: {HIP, KNEE, ANKLE}
-
-	SpiderLeg* legs[numLegs] = {
+RobotLegs::RobotLegs(MMap* m_map) : legs{
 		new SpiderLeg(m_map, 0,1,2),
 		new SpiderLeg(m_map, 3,4,5),
 		new SpiderLeg(m_map, 6,7,8),
 		new SpiderLeg(m_map, 9,10,11),
 		new SpiderLeg(m_map, 12,13,14),
 		new SpiderLeg(m_map, 15,16,17)
-	};
+} {
+	stand();
+}
 
+void RobotLegs::stand() {
 	setFrame(legs, 4);
+}
+
+RobotLegs::~RobotLegs() {
+	for (SpiderLeg* leg : legs) delete leg;
+}
+
+int main(int argc, char *argv[]) {
+	// Check options before creating motors, including for a dry run.
+	if (argc != 1) return runLightAlignment(argc, argv);
+
+	cout << "\nProgram Starting...!" << endl;
+	MMap m_map;
+	if (!m_map.isMapped()) return 1;
+
+	RobotLegs robot(&m_map);
+	SpiderLeg** legs = robot.legs;
 
 	int stepsToWalk, movementOption;
 
 	cout << "How many steps do you want the spider to walk? ";
-	cin >> stepsToWalk;
+	if (!(cin >> stepsToWalk) || stepsToWalk < 1 ||
+	    stepsToWalk > numeric_limits<int>::max() / 4) return 2;
 
-	cout << "Should the robot walk forwards (1) Backwards (2) Turn left (3) or Turn right (4)"
-	cin >> movementOption;
+	cout << "Should the robot walk forwards (1) Backwards (2) Turn left (3) or Turn right (4) ";
+	if (!(cin >> movementOption) || movementOption < 1 || movementOption > 4) return 2;
+
+	
 
 	switch (movementOption) {
 		case 1:
-			forward(stepsToWalk);
+			forward(legs, stepsToWalk);
 			break;
 		case 2:
-			backward(stepsToWalk);
+			backward(legs, stepsToWalk);
 			break;
 		case 3:
-			turnLeft(stepsToWalk);
+			turnLeft(legs, stepsToWalk);
 			break;
 		case 4:
-			turnRight(stepsToWalk);
+			turnRight(legs, stepsToWalk);
 			break;
 	}
+	setFrame(legs, 4);
 	cout << "Terminating..." << endl;
-	delete[] legs;
-}	
+	return 0;
+}
