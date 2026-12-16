@@ -3,11 +3,15 @@
 #include "LightCalibrationInput.h"
 #include "MovingAverage.h"
 
+#include <csignal>
 #include <cstring>
 #include <iostream>
 #include <unistd.h>
 
 namespace {
+volatile std::sig_atomic_t stopRequested = 0;
+void requestStop(int) { stopRequested = 1; }
+
 bool sampleDirection(MMap& io, const SpiderLightCalibration& calibration,
                      SpiderLightDecision& decision)
 {
@@ -51,8 +55,7 @@ int alignToLight(MMap& io, bool dryRun)
     SpiderLightDecision direction = SpiderLightDecision::Stop;
     std::cout << "Place the lamp at the test position, then press Enter." << std::endl;
     std::string line;
-    //if (!std::getline(std::cin, line)) return 1;
-    //if (!readDecision(direction)) return 1;
+    if (!std::getline(std::cin, line)) return 1;
 
     const auto printDecision = [](SpiderLightDecision value) {
         switch (value) {
@@ -67,26 +70,37 @@ int alignToLight(MMap& io, bool dryRun)
         }
     };
 
-    //if (dryRun && direction == SpiderLightDecision::Stop) {
-    //    printDecision(direction);
-    //    return 0;
-    //}
+    // A dry run makes exactly one decision and never constructs a motor.
+    if (dryRun) {
+        if (!readDecision(direction)) return 1;
+        printDecision(direction);
+        return 0;
+    }
+
+    if (std::signal(SIGINT, requestStop) == SIG_ERR) return 1;
+    std::cout << "Tracking until Ctrl+C." << std::endl;
+    // Wait for a valid reading before powering up the gait. A centered or
+    // dark start still monitors the sensors for the lamp to move.
+    if (!readDecision(direction)) return 1;
+    if (stopRequested) return 0;
 
     RobotLegs robot(&io);
-    while (true) {
-        // Recheck after initialization and after each completed turn.
-        //if (!readDecision(direction));
-        //printDecision(direction);
-        switch (direction) {
-            case SpiderLightDecision::Stop: break;
-            case SpiderLightDecision::Left: turnLeft(robot.legs, 1); break;
-            case SpiderLightDecision::Right:
-            // Directly behind has no natural left/right choice. Start right,
-            // then let the next fresh reading decide the next turn.
-            case SpiderLightDecision::Behind: turnRight(robot.legs, 1); break;
+    bool turning = false;
+    while (!stopRequested) {
+        // Recheck after initialization, after turns and while standing still.
+        if (!readDecision(direction)) return 1;
+        if (stopRequested) break;
+        printDecision(direction);
+        if (direction == SpiderLightDecision::Stop) {
+            if (turning) robot.stand();
+            turning = false;
+            continue;
         }
+
+        if (direction == SpiderLightDecision::Left) turnLeft(robot.legs, 1);
+        else turnRight(robot.legs, 1); // Right or Behind
+        turning = true;
     }
-    std::cout << "Turn limit reached; stopped.\n";
     return 0;
 }
 }

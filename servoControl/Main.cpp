@@ -115,7 +115,11 @@ RobotLegs::RobotLegs(MMap* m_map) : legs{
 		new SpiderLeg(m_map, 12,13,14),
 		new SpiderLeg(m_map, 15,16,17)
 } {
-	
+	stand();
+}
+
+void RobotLegs::stand() {
+	setFrame(legs, 4);
 }
 
 RobotLegs::~RobotLegs() {
@@ -123,17 +127,15 @@ RobotLegs::~RobotLegs() {
 }
 
 int main(int argc, char *argv[]) {
+	// Check options before creating motors, including for a dry run.
+	if (argc != 1) return runLightAlignment(argc, argv);
+
 	cout << "\nProgram Starting...!" << endl;
 	MMap m_map;
+	if (!m_map.isMapped()) return 1;
 
 	RobotLegs robot(&m_map);
 	SpiderLeg** legs = robot.legs;
-	setFrame(legs, 4);
-
-
-	if (argc != 1) return runLightAlignment(argc, argv);
-
-	if (!m_map.isMapped()) return 1;
 
 	int stepsToWalk, movementOption;
 

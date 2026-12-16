@@ -1,33 +1,32 @@
-# Compiles Spider Robot program
-
+# Build on the DE10-Nano with make. For cross-compiling, supply CROSS_COMPILE.
 TARGET = spider
+CROSS_COMPILE ?=
+CXX = $(CROSS_COMPILE)g++
+CXXFLAGS = -g -Wall -pthread -std=gnu++11
+LDLIBS = -pthread -lrt
 
-CROSS_COMPILE = arm-linux-gnueabihf-
-CFLAGS = -g -Wall -pthread -std=gnu++11 -I ${SOCEDS_DEST_ROOT}/ip/altera/hps/altera_hps/hwlib/include
-LDFLAGS =  -g -Wall -pthread  -lstdc++  -lrt
-CC = $(CROSS_COMPILE)g++
+ifdef SOCEDS_DEST_ROOT
+CPPFLAGS += -I$(SOCEDS_DEST_ROOT)/ip/altera/hps/altera_hps/hwlib/include
+endif
 
+SOURCES = Main.cpp LightAlignment.cpp MMap.cpp Motor.cpp SpiderLeg.cpp \
+          LightSensors.cpp LightDecision.cpp MovingAverage.cpp
+
+# The repo includes old binaries and objects. Always build spider from source.
+.PHONY: all $(TARGET) clean
 all: $(TARGET)
 
+$(TARGET): $(SOURCES)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $^ $(LDFLAGS) $(LDLIBS) -o $@
+
 server: server.o
-	$(CC) $(LDFLAGS) $^ -o $@
+	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 client: client.o
-	$(CC) $(LDFLAGS) $^ -o $@
+	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-$(TARGET): Main.o LightAlignment.o MMap.o LEDControl.o Motor.o SpiderLeg.o LightSensors.o LightDecision.o MovingAverage.o
-	$(CC) $(LDFLAGS)  $^ -o $@ 
+%.o: %.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
-%.o : %.cpp
-	$(CC) $(CFLAGS) -c $< -o $@
-
-# Build from sources rather than reusing the repo's prebuilt object files.
-ALIGN_SOURCES = Main.cpp LightAlignment.cpp MMap.cpp Motor.cpp SpiderLeg.cpp LightSensors.cpp LightDecision.cpp MovingAverage.cpp
-
-.PHONY: align
-align:
-	$(CC) $(CFLAGS) $(ALIGN_SOURCES) $(LDFLAGS) -o spider-align
-
-.PHONY: clean
 clean:
-	rm -f $(TARGET) *.a *.o *~
+	rm -f $(TARGET) server.o client.o *~

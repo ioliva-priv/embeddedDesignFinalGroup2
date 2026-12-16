@@ -7,6 +7,7 @@ struct RobotLegs {
     SpiderLeg* legs[6];
     explicit RobotLegs(MMap* m_map);
     ~RobotLegs();
+    void stand();
     RobotLegs(const RobotLegs&) = delete;
     RobotLegs& operator=(const RobotLegs&) = delete;
 };
