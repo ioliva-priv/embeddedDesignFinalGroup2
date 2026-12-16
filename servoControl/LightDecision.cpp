@@ -112,13 +112,18 @@ bool calibrateSpiderLight(const std::array<double, 4>& readings,
     return true;
 }
 
-SpiderLightDecision decideCalibratedSpiderLight(const std::array<double, 4>& corrected) noexcept
+SpiderLightDecision decideCalibratedSpiderLight(
+    const std::array<double, 4>& corrected,
+    SpiderLightDecision previous) noexcept
 {
     using Decision = SpiderLightDecision;
     // Fractions of the direct-lamp reference. Tune these with print-only tests.
     constexpr double minimumLight = 0.15;
     constexpr double minimumSideDifference = 0.08;
-    constexpr double centerSlope = 0.27; // Roughly a 15-degree cone in sensor space.
+    constexpr double centerSlope = 0.27;
+    // Trial thresholds for starting or reversing near the front.
+    constexpr double startDifference = 0.15;
+    constexpr double startSlope = 0.50;
     double peak = 0;
     for (double reading : corrected) {
         if (!std::isfinite(reading) || reading < 0) return Decision::Stop;
@@ -130,10 +135,14 @@ SpiderLightDecision decideCalibratedSpiderLight(const std::array<double, 4>& cor
     // left and front respectively. A negative forward value means rear light.
     const double lateral = corrected[0] - corrected[3];
     const double forward = corrected[2] - corrected[1];
-    // Ignore small side differences when the lamp is mostly ahead or behind.
-    // Example: front minus back = 1.0 requires a side difference above 0.27.
-    // When front and back tie, the fixed 0.08 floor still filters out noise.
-    const double deadband = std::max(minimumSideDifference, centerSlope * std::abs(forward));
+    // A full step can carry the lamp across center. Require a larger error
+    // to start or reverse than to keep moving in the same direction.
+    double deadband = std::max(minimumSideDifference, centerSlope * std::abs(forward));
+    const bool continuing = (previous == Decision::Left && lateral > 0) ||
+        ((previous == Decision::Right || previous == Decision::Behind) && lateral < 0);
+    if (forward > 0 && !continuing) {
+        deadband = std::max(startDifference, startSlope * forward);
+    }
     if (lateral > deadband) return Decision::Left;
     if (lateral < -deadband) return Decision::Right;
     // Check the rear only after ruling out a side turn. For example, a lamp

@@ -57,6 +57,8 @@ bool calibrateSpiderLight(const std::array<double, 4>& readings,
                           std::array<double, 4>& corrected) noexcept;
 
 // Expects ambient-subtracted readings scaled to each sensor's direct reference.
-SpiderLightDecision decideCalibratedSpiderLight(const std::array<double, 4>& corrected) noexcept;
+SpiderLightDecision decideCalibratedSpiderLight(
+    const std::array<double, 4>& corrected,
+    SpiderLightDecision previous = SpiderLightDecision::Stop) noexcept;
 
 #endif

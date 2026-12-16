@@ -31,7 +31,8 @@ bool sampleDirection(MMap& io, const SpiderLightCalibration& calibration,
         ++fresh;
     }
     if (fresh < 3 || !calibrateSpiderLight(filtered, calibration, corrected)) return false;
-    decision = decideCalibratedSpiderLight(corrected);
+    // Use the last decision to prevent small reversals after crossing center.
+    decision = decideCalibratedSpiderLight(corrected, decision);
     return true;
 }
 
@@ -84,6 +85,8 @@ int alignToLight(MMap& io, bool dryRun)
     if (!readDecision(direction)) return 1;
     if (stopRequested) return 0;
 
+    // The preflight reading did not command a turn.
+    direction = SpiderLightDecision::Stop;
     RobotLegs robot(&io);
     bool turning = false;
     while (!stopRequested) {
